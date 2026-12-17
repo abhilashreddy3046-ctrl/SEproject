@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Fee &amp; Exam Permission System | VVITU</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CF</div>
+      <div>
+        <h1>College Fee &amp; Exam Permission System</h1>
+        <p class="subtitle">VVITU • Dept. of CSE (AI&amp;ML) • Fee Verification &amp; Exam Clearance Portal</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <label class="role-label" for="roleSelect">Active Role:</label>
+      <select id="roleSelect" aria-label="Select active role">
+        <option value="student">Student</option>
+        <option value="accounts">Accounts Department</option>
+        <option value="examcell">Examination Cell</option>
+        <option value="admin">Administrator</option>
+      </select>
+      <button id="resetDemoBtn" class="btn btn-ghost" type="button">Reset Demo Data</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- STUDENT VIEW -->
+    <section id="studentView" class="role-view">
+      <div class="card student-banner">
+        <div>
+          <label for="studentSwitcher">Viewing Student Profile:</label>
+          <select id="studentSwitcher"></select>
+        </div>
+        <div class="kpi-inline">
+          <div class="mini-kpi">
+            <span>Total Fee</span>
+            <strong id="stuTotalFee">₹0</strong>
+          </div>
+          <div class="mini-kpi">
+            <span>Verified Paid</span>
+            <strong id="stuVerifiedPaid" class="text-success">₹0</strong>
+          </div>
+          <div class="mini-kpi">
+            <span>Pending Balance</span>
+            <strong id="stuPendingFee" class="text-danger">₹0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <h2>1. Fee Structure &amp; Payment History</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Fee Type</th>
+                  <th>Txn Reference</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="studentPaymentsBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>2. Submit Fee Payment Details</h2>
+          </div>
+          <form id="paymentForm" class="stack-form">
+            <div class="form-row">
+              <div>
+                <label for="payFeeType">Fee Category</label>
+                <select id="payFeeType" required>
+                  <option value="Tuition Fee">Tuition Fee</option>
+                  <option value="Exam Fee">Exam Fee</option>
+                  <option value="Library / Lab Fee">Library / Lab Fee</option>
+                  <option value="Transport Fee">Transport Fee</option>
+                </select>
+              </div>
+              <div>
+                <label for="payAmount">Amount (₹)</label>
+                <input type="number" id="payAmount" min="1" step="1" placeholder="e.g., 5000" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="payRef">Transaction Reference (Unique)</label>
+                <input type="text" id="payRef" placeholder="e.g., TXN2026121705" required />
+              </div>
+              <div>
+                <label for="payDate">Payment Date</label>
+                <input type="date" id="payDate" required />
+              </div>
+            </div>
+            <p class="muted">Note: Payments count toward your balance only after Accounts verification (BR-01).</p>
+            <button class="btn btn-primary" type="submit">Submit Payment for Verification</button>
+          </form>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>3. Exam Permission Application &amp; Status</h2>
+          <button id="applyExamBtn" class="btn btn-primary" type="button">Apply for Current Semester Exam</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Examination</th>
+                <th>Applied Date</th>
+                <th>Fee Clearance</th>
+                <th>Status</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="studentAppsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ACCOUNTS VIEW -->
+    <section id="accountsView" class="role-view hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Verified Collection</span>
+          <strong class="kpi-value" id="accTotalVerified">₹0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Awaiting Verification</span>
+          <strong class="kpi-value" id="accPendingVerify">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Pending Dues</span>
+          <strong class="kpi-value" id="accTotalDues">₹0</strong>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Payment Verification Queue</h2>
+          <button id="exportFeeCsvBtn" class="btn btn-secondary" type="button">Export Fee Report CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Fee Type</th>
+                <th>Txn Ref</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="accountsPaymentsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- EXAM CELL VIEW -->
+    <section id="examcellView" class="role-view hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Applications</span>
+          <strong class="kpi-value" id="exTotalApps">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Approved</span>
+          <strong class="kpi-value" id="exApprovedApps">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Under Verification / Pending</span>
+          <strong class="kpi-value" id="exPendingApps">0</strong>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Examination Permission Review Queue</h2>
+          <p class="muted">Mandatory remarks required when rejecting an application (BR-06).</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Student</th>
+                <th>Exam</th>
+                <th>Pending Fee</th>
+                <th>Status</th>
+                <th>Remarks &amp; Decision</th>
+              </tr>
+            </thead>
+            <tbody id="examAppsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="adminView" class="role-view hidden">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <h2>Configurable Business Rules</h2>
+          </div>
+          <form id="rulesForm" class="stack-form">
+            <label for="maxDueInput">Maximum Allowed Pending Due for Fee Clearance (₹)</label>
+            <input type="number" id="maxDueInput" min="0" step="500" value="0" required />
+            <label class="checkbox-row">
+              <input type="checkbox" id="examWindowOpen" checked />
+              <span>Examination Application Window Open (BR-08)</span>
+            </label>
+            <button class="btn btn-primary" type="submit">Save Configuration</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Student Summary &amp; Eligibility List</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Regd. No</th>
+                  <th>Student Name</th>
+                  <th>Total Fee</th>
+                  <th>Verified Paid</th>
+                  <th>Pending</th>
+                  <th>Clearance</th>
+                </tr>
+              </thead>
+              <tbody id="adminSummaryBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>System Audit Log</h2>
+        </div>
+        <div id="auditLogList" class="stack-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>College Fee and Exam Permission Management System • VVITU CSE (AI&amp;ML) • 2026–27</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
