@@ -45,3 +45,5 @@ College-Fee-and-Exam-Permission-System/
 1. Open the `Source code/` folder.
 2. Double-click `index.html` to launch the application in any modern web browser (Chrome, Edge, Firefox).
 3. No external server or database setup is required for the interactive prototype—all data persists in browser `localStorage` with a one-click **Reset Demo Data** option.
+
+
